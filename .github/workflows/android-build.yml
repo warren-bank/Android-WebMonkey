@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - v05
+    tags:
+      - 'v*'
   pull_request:
     branches:
       - main
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -55,3 +57,13 @@ jobs:
           path: android-studio-project/WebMonkey/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: WebMonkey ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            android-studio-project/WebMonkey/build/outputs/apk/**/*.apk
+          fail_on_unmatched_files: true
