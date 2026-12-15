@@ -7,7 +7,7 @@ import com.github.warren_bank.webmonkey.util.AdBlockListHelper;
 
 import at.pardus.android.webview.gm.run.WebViewGm;
 import at.pardus.android.webview.gm.store.ScriptStore;
-import at.pardus.android.webview.gm.store.ui.ScriptBrowser;
+import at.pardus.android.webview.gm.store.ui.ScriptBrowserCompat;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -36,11 +36,11 @@ public class WmScriptBrowserWebViewClient_AdBlock extends WmScriptBrowserWebView
   public WmScriptBrowserWebViewClient_AdBlock(Context context, WebViewGm webView) throws Exception {
     this(
       context,
-      (ScriptBrowser.ScriptBrowserWebViewClientGm) webView.getWebViewClient()
+      (ScriptBrowserCompat.ScriptBrowserWebViewClientGm) webView.getWebViewClient()
     );
   }
 
-  public WmScriptBrowserWebViewClient_AdBlock(Context context, ScriptBrowser.ScriptBrowserWebViewClientGm webViewClient) {
+  public WmScriptBrowserWebViewClient_AdBlock(Context context, ScriptBrowserCompat.ScriptBrowserWebViewClientGm webViewClient) {
     this(
       context,
       webViewClient.getScriptStore(),
@@ -50,7 +50,7 @@ public class WmScriptBrowserWebViewClient_AdBlock extends WmScriptBrowserWebView
     );
   }
 
-  public WmScriptBrowserWebViewClient_AdBlock(Context context, ScriptStore scriptStore, String jsBridgeName, String secret, ScriptBrowser scriptBrowser) {
+  public WmScriptBrowserWebViewClient_AdBlock(Context context, ScriptStore scriptStore, String jsBridgeName, String secret, ScriptBrowserCompat scriptBrowser) {
     super(context, scriptStore, jsBridgeName, secret, scriptBrowser);
 
     updateIsEnabled(context);

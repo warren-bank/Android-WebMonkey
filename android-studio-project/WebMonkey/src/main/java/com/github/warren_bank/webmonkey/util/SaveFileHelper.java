@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.widget.Toast;
 
 import java.io.OutputStream;
 import java.util.HashMap;
@@ -38,7 +39,13 @@ public class SaveFileHelper {
 
     Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
     intent.addCategory(Intent.CATEGORY_OPENABLE);
-    intent.setType(download.mimeType);
+    String type = download.mimeType;
+    if (type != null) {
+      int semi = type.indexOf(';');
+      if (semi != -1) type = type.substring(0, semi).trim();
+    }
+    if ((type == null) || type.isEmpty()) type = "*/*";
+    intent.setType(type);
     intent.putExtra(Intent.EXTRA_TITLE, fileName);
 
     activity.startActivityForResult(intent, requestCode);
@@ -68,6 +75,7 @@ public class SaveFileHelper {
         if (!OK && (context != null)) {
           // remove new file for failed download
           context.getContentResolver().delete(uri, null, null);
+          Toast.makeText(context, "Save failed: downloaded content could not be written", Toast.LENGTH_LONG).show();
         }
       }
     }

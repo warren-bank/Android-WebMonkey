@@ -51,4 +51,13 @@ android {
 
 dependencies {
   implementation project(':webview-gm-lib')
+  
+  // AndroidX dependencies
+  api 'androidx.appcompat:appcompat:1.6.1'
+  api 'androidx.fragment:fragment:1.6.2'
+  api 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+  api 'androidx.lifecycle:lifecycle-runtime:2.7.0'
+  api 'androidx.viewpager2:viewpager2:1.0.0'
+  api 'com.google.android.material:material:1.11.0'
+  api 'androidx.annotation:annotation:1.7.0'
 }

@@ -282,4 +282,149 @@ public class SettingsUtils {
     return prefs.getBoolean(pref_key, val_default);
   }
 
+  // --------------------
+  // Search Engine Settings
+  // --------------------
+
+  public static String getSearchEngine(Context context) {
+    return getSearchEngine(context, getPrefs(context));
+  }
+
+  private static String getSearchEngine(Context context, SharedPreferences prefs) {
+    String pref_value = getUnresolvedSearchEngineValue(context, prefs);
+
+    if (pref_value.equals(context.getString(R.string.pref_custom_searchengine_key))) {
+      return getCustomSearchEngine(context, prefs);
+    }
+
+    return pref_value;
+  }
+
+  protected static String getUnresolvedSearchEngineValue(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_searchengine_key);
+    String pref_default = context.getString(R.string.pref_searchengine_default);
+    String pref_value   = prefs.getString(pref_key, pref_default);
+
+    return pref_value;
+  }
+
+  public static String getCustomSearchEngine(Context context) {
+    return getCustomSearchEngine(context, getPrefs(context));
+  }
+
+  private static String getCustomSearchEngine(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_custom_searchengine_key);
+    String pref_default = context.getString(R.string.pref_custom_searchengine_default);
+    String pref_value   = prefs.getString(pref_key, pref_default);
+
+    return pref_value;
+  }
+
+  public static void setSearchEngine(Context context, String value) {
+    SharedPreferences.Editor editor = getPrefsEditor(context);
+    String pref_key   = context.getString(R.string.pref_searchengine_key);
+    String pref_value = value;
+
+    if (pref_value == null) {
+      pref_value = context.getString(R.string.pref_searchengine_default);
+    }
+
+    editor.putString(pref_key, pref_value);
+    editor.commit();
+  }
+
+  // --------------------
+  // Page Content Settings
+  // --------------------
+
+  public static boolean getLoadImages(Context context) {
+    return getLoadImages(context, getPrefs(context));
+  }
+
+  private static boolean getLoadImages(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_loadimages_key);
+    String pref_default = context.getString(R.string.pref_loadimages_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static boolean getEnableJavaScript(Context context) {
+    return getEnableJavaScript(context, getPrefs(context));
+  }
+
+  private static boolean getEnableJavaScript(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_enablejavascript_key);
+    String pref_default = context.getString(R.string.pref_enablejavascript_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static boolean getZoomControls(Context context) {
+    return getZoomControls(context, getPrefs(context));
+  }
+
+  private static boolean getZoomControls(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_zoomcontrols_key);
+    String pref_default = context.getString(R.string.pref_zoomcontrols_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static boolean getSaveFormData(Context context) {
+    return getSaveFormData(context, getPrefs(context));
+  }
+
+  private static boolean getSaveFormData(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_saveformdata_key);
+    String pref_default = context.getString(R.string.pref_saveformdata_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static boolean getBlockPopups(Context context) {
+    return getBlockPopups(context, getPrefs(context));
+  }
+
+  private static boolean getBlockPopups(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_blockpopups_key);
+    String pref_default = context.getString(R.string.pref_blockpopups_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static boolean getAllowFileAccess(Context context) {
+    return getAllowFileAccess(context, getPrefs(context));
+  }
+
+  private static boolean getAllowFileAccess(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_allowfileaccess_key);
+    String pref_default = context.getString(R.string.pref_allowfileaccess_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static boolean getDoNotTrack(Context context) {
+    return getDoNotTrack(context, getPrefs(context));
+  }
+
+  private static boolean getDoNotTrack(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_donottrack_key);
+    String pref_default = context.getString(R.string.pref_donottrack_default);
+    return prefs.getBoolean(pref_key, "false".equals(pref_default));
+  }
+
+  public static boolean getAdBlock(Context context) {
+    return getAdBlock(context, getPrefs(context));
+  }
+
+  private static boolean getAdBlock(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_adblock_key);
+    String pref_default = context.getString(R.string.pref_adblock_default);
+    return prefs.getBoolean(pref_key, "true".equals(pref_default));
+  }
+
+  public static String getTheme(Context context) {
+    return getTheme(context, getPrefs(context));
+  }
+
+  private static String getTheme(Context context, SharedPreferences prefs) {
+    String pref_key     = context.getString(R.string.pref_theme_key);
+    String pref_default = context.getString(R.string.pref_theme_default);
+    return prefs.getString(pref_key, pref_default);
+  }
+
 }

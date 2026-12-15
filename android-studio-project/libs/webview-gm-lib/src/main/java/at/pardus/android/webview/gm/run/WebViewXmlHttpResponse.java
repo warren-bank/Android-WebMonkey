@@ -99,6 +99,14 @@ public class WebViewXmlHttpResponse {
     return this.mimeType;
   }
 
+  public int getStatus() {
+    return this.status;
+  }
+
+  public String getFinalUrl() {
+    return this.finalUrl;
+  }
+
   public String toJSONString() {
     JSONObject self = toJSONObject();
 

@@ -34,7 +34,7 @@ import java.util.UUID;
  */
 public class WebViewGm extends WebView {
 
-  private static final String JSBRIDGENAME = "WebViewGM";
+  static final String JSBRIDGENAME = "WebViewGM";
 
   private ScriptStore scriptStore;
 

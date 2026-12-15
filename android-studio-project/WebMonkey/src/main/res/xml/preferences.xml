@@ -73,5 +73,78 @@
       android:summaryOff="@string/pref_enableremotedebugger_summary_off"
       android:defaultValue="@string/pref_enableremotedebugger_default" />
 
+    <!-- Settings: Page Content -->
+    <CheckBoxPreference
+      android:key="@string/pref_loadimages_key"
+      android:title="@string/pref_loadimages_title"
+      android:summary="@string/pref_loadimages_summary"
+      android:defaultValue="@string/pref_loadimages_default" />
+
+    <CheckBoxPreference
+      android:key="@string/pref_enablejavascript_key"
+      android:title="@string/pref_enablejavascript_title"
+      android:summary="@string/pref_enablejavascript_summary"
+      android:defaultValue="@string/pref_enablejavascript_default" />
+
+    <CheckBoxPreference
+      android:key="@string/pref_zoomcontrols_key"
+      android:title="@string/pref_zoomcontrols_title"
+      android:summary="@string/pref_zoomcontrols_summary"
+      android:defaultValue="@string/pref_zoomcontrols_default" />
+
+    <CheckBoxPreference
+      android:key="@string/pref_saveformdata_key"
+      android:title="@string/pref_saveformdata_title"
+      android:summary="@string/pref_saveformdata_summary"
+      android:defaultValue="@string/pref_saveformdata_default" />
+
+    <CheckBoxPreference
+      android:key="@string/pref_blockpopups_key"
+      android:title="@string/pref_blockpopups_title"
+      android:summary="@string/pref_blockpopups_summary"
+      android:defaultValue="@string/pref_blockpopups_default" />
+
+    <CheckBoxPreference
+      android:key="@string/pref_allowfileaccess_key"
+      android:title="@string/pref_allowfileaccess_title"
+      android:summary="@string/pref_allowfileaccess_summary"
+      android:defaultValue="@string/pref_allowfileaccess_default" />
+
+    <CheckBoxPreference
+      android:key="@string/pref_donottrack_key"
+      android:title="@string/pref_donottrack_title"
+      android:summary="@string/pref_donottrack_summary"
+      android:defaultValue="@string/pref_donottrack_default" />
+
+    <!-- Settings: AdBlock -->
+    <CheckBoxPreference
+      android:key="@string/pref_adblock_key"
+      android:title="@string/pref_adblock_title"
+      android:summary="@string/pref_adblock_summary"
+      android:defaultValue="@string/pref_adblock_default" />
+
+    <!-- Settings: Theme -->
+    <ListPreference
+      android:key="@string/pref_theme_key"
+      android:title="@string/pref_theme_title"
+      android:summary="@string/pref_theme_summary"
+      android:entries="@array/pref_theme_array_names"
+      android:entryValues="@array/pref_theme_array_values"
+      android:defaultValue="@string/pref_theme_default" />
+
+    <!-- Settings: Maintenance (actions) -->
+    <Preference
+      android:key="@string/pref_clearcache_key"
+      android:title="@string/pref_clearcache_title"
+      android:summary="@string/pref_clearcache_summary" />
+    <Preference
+      android:key="@string/pref_clearhistory_key"
+      android:title="@string/pref_clearhistory_title"
+      android:summary="@string/pref_clearhistory_summary" />
+    <Preference
+      android:key="@string/pref_clearecookies_key"
+      android:title="@string/pref_clearecookies_title"
+      android:summary="@string/pref_clearecookies_summary" />
+
   </PreferenceCategory>
 </PreferenceScreen>

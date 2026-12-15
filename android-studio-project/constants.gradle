@@ -1,9 +1,9 @@
 project.ext {
     applicationId       = 'com.github.warren_bank.webmonkey'
-    releaseVersionCode  = Integer.parseInt("004130211", 10)  //Integer.MAX_VALUE == 2147483647
-    releaseVersion      = '004.13.02-11API'
+    releaseVersionCode  = Integer.parseInt("005000011", 10)  //Integer.MAX_VALUE == 2147483647
+    releaseVersion      = '005.00.00-11API'
     javaVersion         = JavaVersion.VERSION_1_8
-    minSdkVersion       = 11
+    minSdkVersion       = 19
     targetSdkVersion    = 35
     compileSdkVersion   = 35
     buildToolsVersion   = '35.0.0'

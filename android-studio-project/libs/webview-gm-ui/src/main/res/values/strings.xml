@@ -18,9 +18,39 @@
     <string name="error_saving_script">Error saving script</string>
     <string name="error_while_loading">Error while loading</string>
     <string name="list_scripts">List Scripts</string>
+    <string name="menu_update_scripts">Update Scripts</string>
+    <string name="no_scripts_installed">No scripts installed</string>
+    <string name="script_list_header">Installed scripts</string>
     <string name="new_script_id_exists">New script name and namespace already exists</string>
     <string name="save_script">Save Script</string>
     <string name="starting_download_of">Starting download of</string>
     <string name="syntax_or_dl_fail">Syntax error or dependency download failed</string>
+
+    <!-- ScriptBrowser strings -->
+    <string name="new_tab_title">New Tab</string>
+    <string name="new_tab">New Tab</string>
+    <string name="add_bookmark">Add Bookmark</string>
+    <string name="delete_bookmark">Delete Bookmark</string>
+    <string name="edit_bookmark">Edit Bookmark</string>
+    <string name="bookmark_name">Bookmark Name</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="default_search_engine">Default Search Engine</string>
+    <string name="search_engine_url">Search Engine URL (use %s for query)</string>
+    <string name="find_in_page">Find in Page</string>
+    <string name="request_desktop_site">Request Desktop Site</string>
+    <string name="download_page">Download Page</string>
+    <string name="settings">Settings</string>
+    <string name="exit">Exit</string>
+    <string name="history">History</string>
+    <string name="open_in_new_tab">Open in New Tab</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Search engine names -->
+    <string name="search_engine_google">Google</string>
+    <string name="search_engine_duckduckgo">DuckDuckGo</string>
+    <string name="search_engine_bing">Bing</string>
+    <string name="search_engine_yahoo">Yahoo</string>
+    <string name="search_engine_custom">Custom</string>
 
 </resources>

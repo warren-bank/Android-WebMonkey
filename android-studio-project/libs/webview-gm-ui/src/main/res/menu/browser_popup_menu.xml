@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android" >
+
+    <item
+        android:id="@+id/menu_new_tab"
+        android:title="@string/new_tab" />
+    <item
+        android:id="@+id/menu_close_tab"
+        android:title="@string/close_tab" />
+    <item
+        android:id="@+id/menu_bookmarks"
+        android:title="@string/bookmarks" />
+    <item
+        android:id="@+id/menu_search_engines"
+        android:title="@string/default_search_engine" />
+    <item
+        android:id="@+id/menu_history"
+        android:title="@string/history" />
+    <item
+        android:id="@+id/menu_find_in_page"
+        android:title="@string/find_in_page" />
+    <item
+        android:id="@+id/menu_request_desktop_site"
+        android:title="@string/request_desktop_site" />
+    <item
+        android:id="@+id/menu_database_backup"
+        android:title="@string/menu_database_backup" />
+    <item
+        android:id="@+id/menu_database_restore"
+        android:title="@string/menu_database_restore" />
+    <item
+        android:id="@+id/menu_list"
+        android:title="@string/list_scripts" />
+    <item
+        android:id="@+id/menu_update_scripts"
+        android:title="@string/menu_update_scripts" />
+    <item
+        android:id="@+id/menu_settings"
+        android:title="@string/settings" />
+    <item
+        android:id="@+id/menu_exit"
+        android:title="@string/exit" />
+
+</menu>

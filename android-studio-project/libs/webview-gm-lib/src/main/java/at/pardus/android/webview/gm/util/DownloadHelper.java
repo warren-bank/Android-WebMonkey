@@ -59,7 +59,8 @@ public class DownloadHelper {
       httpConn.setDoOutput(false);
       httpConn.setDoInput(true);
       httpConn.setUseCaches(false);
-      httpConn.setReadTimeout(5000);
+      httpConn.setConnectTimeout(30000);
+      httpConn.setReadTimeout(30000);
 
       if ((_headers != null) && !_headers.isEmpty()) {
         for (Map.Entry<String, String> header : _headers.entrySet()) {
