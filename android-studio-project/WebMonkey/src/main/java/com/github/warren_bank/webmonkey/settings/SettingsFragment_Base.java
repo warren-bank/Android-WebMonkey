@@ -38,6 +38,8 @@ public class SettingsFragment_Base extends PreferenceFragment implements SharedP
 
     initCustomPrefs();
 
+    setupClearPreferences();
+
     getPrefs().registerOnSharedPreferenceChangeListener(this);
   }
 
@@ -68,6 +70,32 @@ public class SettingsFragment_Base extends PreferenceFragment implements SharedP
 
     updateVisibilityOf_customHomePagePref(prefs);
     updateVisibilityOf_customUserAgentPref(prefs);
+  }
+
+  private void setupClearPreferences() {
+    Preference clearCache = findPreference(getString(R.string.pref_clearcache_key));
+    if (clearCache != null) {
+      clearCache.setOnPreferenceClickListener(pref -> {
+        WebViewSettingsMgr.notifyClearCache();
+        return true;
+      });
+    }
+
+    Preference clearHistory = findPreference(getString(R.string.pref_clearhistory_key));
+    if (clearHistory != null) {
+      clearHistory.setOnPreferenceClickListener(pref -> {
+        WebViewSettingsMgr.notifyClearHistory();
+        return true;
+      });
+    }
+
+    Preference clearCookies = findPreference(getString(R.string.pref_clearecookies_key));
+    if (clearCookies != null) {
+      clearCookies.setOnPreferenceClickListener(pref -> {
+        WebViewSettingsMgr.notifyClearCookies();
+        return true;
+      });
+    }
   }
 
   private SharedPreferences getPrefs() {
@@ -147,6 +175,18 @@ public class SettingsFragment_Base extends PreferenceFragment implements SharedP
 
     if (key.equals(getString(R.string.pref_enableremotedebugger_key))) {
       WebViewSettingsMgr.updateRemoteDebugger();
+      return;
+    }
+
+    if (key.equals(getString(R.string.pref_loadimages_key))) {
+      WebViewSettingsMgr.notifyImagesChanged(
+        SettingsUtils.getLoadImages(getApplicationContext()));
+      return;
+    }
+
+    if (key.equals(getString(R.string.pref_enablejavascript_key))) {
+      WebViewSettingsMgr.notifyJavaScriptChanged(
+        SettingsUtils.getEnableJavaScript(getApplicationContext()));
       return;
     }
   }

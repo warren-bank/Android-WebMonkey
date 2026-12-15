@@ -32,6 +32,12 @@ var GM_deleteValue = function(name) {
   );
 };
 
+var GM_download = function(url, saveAs) {
+  {{jsBridgeName}}.download(
+    {{defaultSignature}}, url, saveAs
+  );
+};
+
 var GM_log = function(message) {
   {{jsBridgeName}}.log(
     {{defaultSignature}}, message

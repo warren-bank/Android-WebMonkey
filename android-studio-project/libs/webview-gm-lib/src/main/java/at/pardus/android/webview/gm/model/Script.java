@@ -95,6 +95,15 @@ public class Script extends ScriptMetadata {
     return metaStr;
   }
 
+  @Override
+  public String toString() {
+    String name = getName();
+    if (name == null || name.isEmpty()) {
+      return super.toString();
+    }
+    return name;
+  }
+
   public boolean useJsClosure() {
     return !hasFlag(noJsClosureFlag);
   }

@@ -53,8 +53,15 @@ public class ScriptStoreSQLite implements ScriptStore {
 
   private ScriptCache cache;
 
+  private void ensureOpen() {
+    if (dbHelper == null) {
+      open();
+    }
+  }
+
   @Override
   public Script[] get(String url) {
+    ensureOpen();
     Script[] scripts = cache.get(url);
     if (scripts == null) {
       if (dbHelper == null) {
@@ -70,6 +77,7 @@ public class ScriptStoreSQLite implements ScriptStore {
 
   @Override
   public Script get(ScriptId id) {
+    ensureOpen();
     if (dbHelper == null) {
       Log.e(TAG, "Cannot get user script (database not available)");
       return null;
@@ -83,15 +91,17 @@ public class ScriptStoreSQLite implements ScriptStore {
 
   @Override
   public Script[] getAll() {
+    ensureOpen();
     if (dbHelper == null) {
       Log.e(TAG, "Cannot get user script (database not available)");
-      return null;
+      return new Script[0];
     }
         return dbHelper.selectScripts(null, null);
   }
 
   @Override
   public void add(Script script) {
+    ensureOpen();
     if (dbHelper == null) {
       Log.e(TAG, "Cannot add user script (database not available)");
       return;
@@ -216,8 +226,10 @@ public class ScriptStoreSQLite implements ScriptStore {
    * a different thread.
    */
   public synchronized void close() {
-    dbHelper.close();
-    dbHelper = null;
+    if (dbHelper != null) {
+      dbHelper.close();
+      dbHelper = null;
+    }
   }
 
   public String getDbPath() {

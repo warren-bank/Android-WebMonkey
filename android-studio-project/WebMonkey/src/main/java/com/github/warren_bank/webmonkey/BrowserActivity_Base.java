@@ -17,16 +17,36 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
 public class BrowserActivity_Base extends WebViewGmImpl implements IBrowser {
+
+  private final Set<WebViewGm> configuredWebViews = Collections.newSetFromMap(new WeakHashMap<WebViewGm, Boolean>());
+  private boolean launchIntentHandled;
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
 
-    WebViewGm webViewGm = scriptBrowser.getWebView();
+    if (scriptBrowser != null) {
+      scriptBrowser.setOnWebViewReadyListener(this::configureWebView);
+    }
+  }
+
+  private void configureWebView(WebViewGm webViewGm) {
+    if (webViewGm == null || !configuredWebViews.add(webViewGm)) {
+      return;
+    }
+
     customizeWebView(webViewGm);
 
     WebViewClientGm webViewClient = webViewGm.getWebViewClient();
+    if (webViewClient == null) {
+      return;
+    }
+
     String secret = webViewClient.getSecret();
     WmJsApi jsApi = new WmJsApi(secret, /* Activity */ this, /* WebViewGm */ webViewGm, /* IBrowser */ this);
 
@@ -37,9 +57,11 @@ public class BrowserActivity_Base extends WebViewGmImpl implements IBrowser {
 
     initWebView(webViewGm);
 
-    processIntent(getIntent());
-
-    WmScriptUpdateMgr.run_check_interval(this, scriptStore);
+    if (!launchIntentHandled) {
+      launchIntentHandled = true;
+      processIntent(getIntent());
+      WmScriptUpdateMgr.run_check_interval(this, scriptStore);
+    }
   }
 
   @Override
@@ -109,6 +131,11 @@ public class BrowserActivity_Base extends WebViewGmImpl implements IBrowser {
 
     handled = SaveFileHelper.onActivityResult(BrowserActivity_Base.this, requestCode, resultCode, data);
     if (handled) return;
+
+    handled = at.pardus.android.webview.gm.run.WebViewGmApi.onActivityResult(BrowserActivity_Base.this, requestCode, resultCode, data);
+    if (handled) return;
+
+    super.onActivityResult(requestCode, resultCode, data);
   }
 
   private String getDbFilename() {

@@ -19,9 +19,11 @@ package at.pardus.android.webview.gm.store.ui;
 import at.pardus.android.webview.gm.model.ScriptId;
 import at.pardus.android.webview.gm.model.ScriptMetadata;
 import at.pardus.android.webview.gm.store.ScriptStoreSQLite;
+import at.pardus.android.webview.gm.store.ui.ScriptBrowserCompat;
 
-import android.app.Activity;
 import android.os.Bundle;
+
+import androidx.appcompat.app.AppCompatActivity;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.MenuInflater;
@@ -33,7 +35,7 @@ import android.widget.Toast;
 /**
  * Extend this class to use this package's UI to manage user scripts.
  */
-public abstract class ScriptManagerActivity extends Activity {
+public abstract class ScriptManagerActivity extends AppCompatActivity {
 
   protected ScriptStoreSQLite scriptStore;
 
@@ -41,7 +43,7 @@ public abstract class ScriptManagerActivity extends Activity {
 
   protected ScriptEditor scriptEditor;
 
-  protected ScriptBrowser scriptBrowser;
+  protected ScriptBrowserCompat scriptBrowser;
 
   /**
    * Displays the list of all installed user scripts.

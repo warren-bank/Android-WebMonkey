@@ -38,4 +38,37 @@
         android:title="@string/menu_exit">
     </item>
 
+    <item
+        android:id="@+id/menu_new_tab"
+        android:title="@string/new_tab">
+    </item>
+    <item
+        android:id="@+id/menu_close_tab"
+        android:title="@string/close_tab">
+    </item>
+    <item
+        android:id="@+id/menu_bookmarks"
+        android:title="@string/bookmarks">
+    </item>
+    <item
+        android:id="@+id/menu_search_engines"
+        android:title="@string/default_search_engine">
+    </item>
+    <item
+        android:id="@+id/menu_history"
+        android:title="@string/history">
+    </item>
+    <item
+        android:id="@+id/menu_find_in_page"
+        android:title="@string/find_in_page">
+    </item>
+    <item
+        android:id="@+id/menu_request_desktop_site"
+        android:title="@string/menu_request_desktop_site">
+    </item>
+    <item
+        android:id="@+id/menu_download_page"
+        android:title="@string/menu_download_page">
+    </item>
+
 </menu>

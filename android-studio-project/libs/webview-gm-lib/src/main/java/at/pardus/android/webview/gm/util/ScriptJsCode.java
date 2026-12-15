@@ -16,6 +16,15 @@ public class ScriptJsCode {
 
   private static final String GLOBAL_JS_OBJECT = "unsafeWindow.wrappedJSObject";
 
+  public static final String BLOB_GUARD_JS =
+      "(function(){try{if(!window.__wmBlobGuard){window.__wmBlobGuard=true;window.__wmBlobs={};window.__wmLastDownload=null;"
+      + "var _create=URL.createObjectURL.bind(URL);"
+      + "URL.createObjectURL=function(o){var u=_create(o);try{window.__wmBlobs[u]=o;}catch(e){}return u;};"
+      + "URL.revokeObjectURL=function(u){};"
+      + "try{var _aclick=HTMLAnchorElement.prototype.click;"
+      + "HTMLAnchorElement.prototype.click=function(){try{if(this.href&&this.download){window.__wmLastDownload={href:this.href,name:this.download};}}catch(e){}return _aclick.apply(this,arguments);};}catch(e){}"
+      + "}}catch(e){}})();\n";
+
   private static String GM_API_LEGACY_MISSING  = "";
   private static String GM_API_LEGACY          = "";
   private static String GM_API_LEGACY_TEMPLATE = "";
@@ -123,11 +132,12 @@ public class ScriptJsCode {
   }
 
   private String getJsCodeNoClosure(Script script, String jsBeforeScript, String jsAfterScript) {
-    return getJsUserscript(script, jsBeforeScript, jsAfterScript);
+    return BLOB_GUARD_JS + getJsUserscript(script, jsBeforeScript, jsAfterScript);
   }
 
   private String getJsCodeWithClosure(Script script, String jsBeforeScript, String jsAfterScript, String jsBridgeName, String secret) {
     StringBuilder sb = new StringBuilder(4 * 1024);
+    sb.append(BLOB_GUARD_JS);
     sb.append(JS_CLOSURE_1);
     sb.append(getJsApi(script, jsBridgeName, secret));
     sb.append(JS_CLOSURE_2);

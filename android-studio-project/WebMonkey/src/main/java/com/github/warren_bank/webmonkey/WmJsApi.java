@@ -2,12 +2,16 @@ package com.github.warren_bank.webmonkey;
 
 import com.github.warren_bank.webmonkey.settings.SettingsUtils;
 import com.github.warren_bank.webmonkey.settings.WebViewSettingsMgr;
+import com.github.warren_bank.webmonkey.util.BlobDownloadHelper;
 import com.github.warren_bank.webmonkey.util.SaveFileHelper;
 
 import at.pardus.android.webview.gm.model.Script;
 import at.pardus.android.webview.gm.run.WebViewClientGm;
 import at.pardus.android.webview.gm.run.WebViewGm;
+import at.pardus.android.webview.gm.run.WebViewXmlHttpRequest;
+import at.pardus.android.webview.gm.run.WebViewXmlHttpResponse;
 import at.pardus.android.webview.gm.store.ScriptStore;
+import at.pardus.android.webview.gm.util.CacheFileHelper;
 import at.pardus.android.webview.gm.util.DownloadHelper;
 import at.pardus.android.webview.gm.util.ScriptJsTemplateHelper;
 import at.pardus.android.webview.gm.util.ScriptPermissionHelper;
@@ -170,15 +174,185 @@ public class WmJsApi {
       }
 
       @JavascriptInterface
-      public void download(String scriptName, String scriptNamespace, String secret, String cacheUUID, String mimeType, String fileName) {
+      public void download(String scriptName, String scriptNamespace, String secret, String url, String saveAs) {
         if (!WmJsApi.this.secret.equals(secret)) {
           Log.e(WmJsApi.TAG, "Call to \"download\" did not supply correct secret");
           return;
         }
 
-        SaveFileHelper.Download download = new SaveFileHelper.Download(cacheUUID, mimeType);
+        if (TextUtils.isEmpty(url)) {
+          Log.e(WmJsApi.TAG, "Call to \"download\" did not supply a URL");
+          return;
+        }
 
-        SaveFileHelper.showFilePicker(WmJsApi.this.activity, download, fileName);
+        final String finalUrl = url;
+        final String finalSaveAs = (saveAs != null) ? saveAs : "download";
+
+        if (finalUrl.toLowerCase().startsWith("blob:")) {
+          WmJsApi.this.activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              BlobDownloadHelper.fetchBlob(WmJsApi.this.activity, WmJsApi.this.webview, finalUrl, finalSaveAs);
+            }
+          });
+          return;
+        }
+
+        new Thread() {
+          @Override
+          public void run() {
+            try {
+              String cacheUUID = null;
+              String mimeType = null;
+
+              if (finalUrl.toLowerCase().startsWith("data:")) {
+                // Handle data: URL (CSV scraped by userscript)
+                String data = null;
+                int commaIndex = finalUrl.indexOf(',');
+                boolean isBase64 = false;
+                if (commaIndex != -1) {
+                  int semiIndex = finalUrl.lastIndexOf(';', commaIndex);
+                  if (semiIndex != -1) {
+                    String encoding = finalUrl.substring(semiIndex + 1, commaIndex).trim();
+                    isBase64 = encoding.toLowerCase().equals("base64");
+                  }
+                  data = finalUrl.substring(commaIndex + 1);
+
+                  // Extract mime type from data URL
+                  int colonIndex = finalUrl.indexOf(':');
+                  int semiIndex2 = finalUrl.indexOf(';', colonIndex + 1);
+                  if (semiIndex2 != -1 && semiIndex2 < commaIndex) {
+                    mimeType = finalUrl.substring(colonIndex + 1, semiIndex2).trim();
+                  } else {
+                    mimeType = "text/csv";
+                  }
+                } else {
+                  WmJsApi.this.activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                      Toast.makeText(WmJsApi.this.activity, "Download failed: invalid data URL", Toast.LENGTH_LONG).show();
+                    }
+                  });
+                  return;
+                }
+
+                cacheUUID = String.valueOf(System.currentTimeMillis());
+
+                if (isBase64) {
+                  CacheFileHelper.write(WmJsApi.this.activity, cacheUUID, data);
+                } else {
+                  CacheFileHelper.write(WmJsApi.this.activity, cacheUUID, Uri.decode(data).getBytes("UTF-8"));
+                }
+              } else {
+                // Handle http/https URL via the WebView-based XHR helper
+                // (preserves cookies/user-agent and binary content).
+                // Snapshot the user-agent on the UI thread (WebView APIs
+                // are UI-thread-only; this callback runs on a bridge thread).
+                final java.util.concurrent.atomic.AtomicReference<String> userAgentRef =
+                  new java.util.concurrent.atomic.AtomicReference<String>();
+                final java.util.concurrent.CountDownLatch uaLatch =
+                  new java.util.concurrent.CountDownLatch(1);
+                WmJsApi.this.activity.runOnUiThread(new Runnable() {
+                  @Override
+                  public void run() {
+                    try {
+                      if (WmJsApi.this.webview != null) {
+                        userAgentRef.set(WmJsApi.this.webview.getSettings().getUserAgentString());
+                      }
+                    } catch (Exception ignored) {
+                    } finally {
+                      uaLatch.countDown();
+                    }
+                  }
+                });
+                try { uaLatch.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception ignored) {}
+
+                org.json.JSONObject json = new org.json.JSONObject();
+                json.put("url", finalUrl);
+                json.put("method", "GET");
+                json.put("synchronous", true);
+                json.put("timeout", 60000);
+
+                org.json.JSONObject headers = new org.json.JSONObject();
+                String userAgent = userAgentRef.get();
+                if (userAgent != null && !userAgent.isEmpty()) {
+                  headers.put("User-Agent", userAgent);
+                }
+                String cookie = android.webkit.CookieManager.getInstance().getCookie(finalUrl);
+                if (cookie != null && !cookie.isEmpty()) {
+                  headers.put("Cookie", cookie);
+                }
+                if (headers.length() > 0) {
+                  json.put("headers", headers);
+                }
+
+                int xhrStatus = 0;
+                boolean xhrOk = false;
+                try {
+                  WebViewXmlHttpRequest request = new WebViewXmlHttpRequest(WmJsApi.this.webview, json.toString());
+                  WebViewXmlHttpResponse response = request.execute();
+                  if (response != null) {
+                    xhrStatus = response.getStatus();
+                    if ((xhrStatus == 200) && !TextUtils.isEmpty(response.getResponseCacheUUID())) {
+                      cacheUUID = response.getResponseCacheUUID();
+                      mimeType = response.getMimeType();
+                      xhrOk = true;
+                    }
+                  }
+                } catch (Exception ignored) {
+                }
+
+                if (!xhrOk) {
+                  // Fallback: plain HttpURLConnection download
+                  byte[] bytes = at.pardus.android.webview.gm.util.DownloadHelper.downloadBytes(finalUrl);
+                  if ((bytes != null) && (bytes.length > 0)) {
+                    cacheUUID = String.valueOf(System.currentTimeMillis());
+                    CacheFileHelper.write(WmJsApi.this.activity, cacheUUID, bytes);
+                    String extension = android.webkit.MimeTypeMap.getFileExtensionFromUrl(finalUrl);
+                    mimeType = (extension != null)
+                      ? android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                      : null;
+                    xhrOk = true;
+                  }
+                }
+
+                if (!xhrOk) {
+                  final int status = xhrStatus;
+                  WmJsApi.this.activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                      Toast.makeText(WmJsApi.this.activity, "Download failed" + ((status != 0) ? " (HTTP " + status + ")" : "") + ": " + finalUrl, Toast.LENGTH_LONG).show();
+                    }
+                  });
+                  return;
+                }
+
+                if (TextUtils.isEmpty(mimeType)) {
+                  mimeType = "*/*";
+                }
+              }
+
+              final String finalCacheUUID = cacheUUID;
+              final String finalMimeType = mimeType;
+              WmJsApi.this.activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                  SaveFileHelper.Download download = new SaveFileHelper.Download(finalCacheUUID, finalMimeType);
+                  SaveFileHelper.showFilePicker(WmJsApi.this.activity, download, finalSaveAs);
+                }
+              });
+            }
+            catch(Exception e) {
+              Log.e(WmJsApi.TAG, "Call to \"download\" raised an error", e);
+              WmJsApi.this.activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                  Toast.makeText(WmJsApi.this.activity, "Download error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+              });
+            }
+          }
+        }.start();
       }
 
       @JavascriptInterface
@@ -332,8 +506,8 @@ public class WmJsApi {
           return;
         }
         try {
-          if (WmJsApi.this.activity instanceof BrowserActivity)
-            ((BrowserActivity) WmJsApi.this.activity).exit();
+          if (WmJsApi.this.activity instanceof BrowserActivity_Base)
+            ((BrowserActivity_Base) WmJsApi.this.activity).exit();
           else
             WmJsApi.this.activity.finish();
         }

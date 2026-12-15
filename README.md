@@ -4,6 +4,47 @@ No-frills light-weight Android web browser with support for Greasemonkey userscr
 
 Builds upon the [WebView GM library](https://github.com/wbayer/webview-gm) demo application.
 
+#### New Features (v0.4+)
+
+**Tabbed Browser with Full UI**
+* **Tabs** - Multiple tabs via `TabLayout` + `ViewPager2` with tab titles, close buttons, and new tab button
+* **Address Field** - Smart URL bar with:
+  - Auto-detection of URLs vs search queries
+  - URL normalization (adds `https://` for bare domains)
+  - Search engine integration (Google, DuckDuckGo, Bing, Yahoo, Custom with `%s` placeholder)
+* **Navigation** - Back, Forward, Refresh, New Tab buttons with dynamic enable/disable state
+* **Bookmarks** - Full bookmark management:
+  - Star button in address bar for quick add/remove
+  - Bookmarks dialog with open in new tab, edit, delete
+  - SQLite-backed storage (`BookmarkStore`) with title, URL, creation time, visit count
+  - Search bookmarks by title or URL
+* **Main Menu** (via overflow button):
+  - New Tab
+  - Bookmarks
+  - Default Search Engine selector (with Custom URL support)
+  - History (placeholder)
+  - Find in Page
+  - Request Desktop Site toggle
+  - Download Page (uses system DownloadManager)
+  - Settings (placeholder)
+  - Exit
+* **Find in Page** - Text search within current page
+* **Desktop/Mobile Site Toggle** - Switch user agent on the fly
+* **Download Support** - File downloads via Android DownloadManager with notifications
+
+**Cloudflare Compatibility**
+* Desktop Chrome user agent by default (`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36`)
+* Cookie persistence with third-party cookie support
+* Hardware acceleration enabled
+* JavaScript window.open() support for Cloudflare challenges
+
+**Architecture**
+* `ScriptBrowser` - Main `AppCompatActivity` with full browser UI
+* `BrowserTabFragment` - Per-tab `Fragment` containing `WebViewGm`
+* `TabAdapter` - `FragmentStateAdapter` managing tab lifecycle
+* `BookmarkStore` - SQLite database for bookmarks
+* `ScriptBrowserCompat` - Compatibility wrapper for legacy `view-based` API used by WebMonkey
+
 #### Background
 
 * the [WebView GM library](https://github.com/wbayer/webview-gm) enhances the native Android System [WebView](https://developer.chrome.com/multidevice/webview/overview)
@@ -299,6 +340,11 @@ Builds upon the [WebView GM library](https://github.com/wbayer/webview-gm) demo 
 
 * userscripts only run in the top window
   - a _mitmproxy_ script is required to load userscripts into [iframes](./IFRAMES.md)
+
+#### Requirements
+
+* Android 4.4 (API 19) or higher
+* Android System WebView (kept up to date via Play Store)
 
 #### Legal:
 
